@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 So Sánh Ảnh Phát Hiện Da - Skin Detection Comparison</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <h1>🎯 So Sánh Xử Lý Ảnh Phát Hiện Da</h1>
+            <p>Upload Ảnh + Webcam Capture → So Sánh Kết Quả</p>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-grid">
+            <!-- LEFT: UPLOAD & WEBCAM -->
+            <div class="card">
+                <h2>📥 Nhập Dữ Liệu</h2>
+
+                <!-- TAB 1: UPLOAD -->
+                <div style="margin-bottom: 30px;">
+                    <h3 style="color: #333; margin-bottom: 15px; font-size: 1.1em;">📤 1. Tải Lên Ảnh</h3>
+                    
+                    <!-- Upload Area - Hiển thị khi chưa có ảnh -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <p><strong>Kéo ảnh vào đây</strong></p>
+                        <p style="font-size: 0.9em; color: #999;">hoặc click để chọn</p>
+                        <input type="file" id="fileInput" accept="image/*">
+                    </div>
+                    
+                    <!-- Ảnh đã tải - Hiển thị khi có ảnh -->
+                    <div id="uploadedImageContainer" style="display: none;">
+                        <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">✓ Ảnh đã tải:</p>
+                        <div class="image-preview" id="uploadedImagePreview"></div>
+                        <div style="display: flex; gap: 10px; margin-top: 15px;">
+                            <button class="btn-secondary" style="flex: 1; font-size: 0.9em;" id="btnChangeImage">
+                                🔄 Đổi Ảnh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIVIDER -->
+                <div style="border-top: 2px solid #eee; margin: 30px 0; padding-top: 20px;">
+                    <h3 style="color: #333; margin-bottom: 15px; font-size: 1.1em;">📷 2. Webcam Real-Time</h3>
+                    <button class="btn-primary" style="width: 100%;" id="btnWebcam">
+                        📷 Bật Webcam
+                    </button>
+                    <div id="cameraContainer" style="margin-top: 15px; display: none;">
+                        <div style="background: #000; border-radius: 8px; overflow: hidden; margin-bottom: 10px;">
+                            <video id="videoElement" autoplay playsinline style="width: 100%; height: auto; display: block; background: #000;"></video>
+                        </div>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <p style="color: #666; font-size: 0.9em; text-align: center; margin-top: 10px;">
+                            💡 Real-time processing - Kết quả sẽ update liên tục
+                        </p>
+                    </div>
+                    <button class="btn-danger" style="width: 100%; margin-top: 10px; display: none;" id="btnStopWebcam">
+                        ⏹️ Dừng Webcam
+                    </button>
+                </div>
+
+                <!-- COMPARE BUTTON - Hiển thị khi có cả 2 ảnh -->
+                <div style="border-top: 2px solid #eee; margin: 30px 0; padding-top: 20px; display: none;" id="compareSection">
+                    <h3 style="color: #333; margin-bottom: 15px; font-size: 1.1em;">🔀 3. So Sánh 2 Ảnh</h3>
+                    <button class="btn-success" style="width: 100%;" id="btnCompareImages">
+                        🔀 So Sánh Ảnh Upload vs Webcam
+                    </button>
+                </div>
+
+                <!-- ALERTS -->
+                <div id="alert" class="alert"></div>
+            </div>
+
+            <!-- RIGHT: RESULTS -->
+            <div class="card">
+                <h2>📊 Kết Quả So Sánh</h2>
+
+                <!-- TABS -->
+                <div class="tab-container">
+                    <button class="tab-btn active" data-tab="comparison">🔀 So Sánh Real-Time</button>
+                    <button class="tab-btn" data-tab="methods">🔧 So Sánh Phương Pháp</button>
+                </div>
+
+                <!-- TAB 1: REAL-TIME COMPARISON -->
+                <div class="tab-content active" id="comparison-tab">
+                    <div id="comparisonContent" style="display: none;">
+                        <div class="comparison-wrapper">
+                            <div class="comparison-col">
+                                <h3>📤 Ảnh Tải Lên</h3>
+                                <div class="image-container-compare" id="uploadedResult">
+                                    <p style="color: #999;">Chờ tải ảnh...</p>
+                                </div>
+                                <div class="stat-detail">
+                                    <div>📊 Vùng da: <strong id="uploadedPct">0%</strong></div>
+                                    <div>⏱️ Thời gian: <strong id="uploadedTime">0ms</strong></div>
+                                </div>
+                            </div>
+                            <div class="comparison-col">
+                                <h3>📷 Webcam Real-Time</h3>
+                                <div class="image-container-compare" id="webcamResult">
+                                    <p style="color: #999;">Chờ bật webcam...</p>
+                                </div>
+                                <div class="stat-detail">
+                                    <div>📊 Vùng da: <strong id="webcamPct">0%</strong></div>
+                                    <div>⏱️ Thời gian: <strong id="webcamTime">0ms</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Download Button - Hiển thị khi khớp -->
+                        <button class="btn-success" style="width: 100%; margin-top: 20px; display: none;" id="btnDownloadComparison">
+                            💾 Tải Ảnh So Sánh
+                        </button>
+                        
+                        <!-- Message khi chưa khớp -->
+                        <p style="text-align: center; color: #999; margin-top: 20px;" id="notMatchedMsg">
+                            ⏳ Chờ ảnh khớp để tải xuống...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- TAB 2: COMPARE METHODS -->
+                <div class="tab-content" id="methods-tab">
+                    <div id="methodsContent" style="display: none;">
+                        <div class="method-explanation">
+                            <h4>📚 So Sánh 3 Phương Pháp Phát Hiện Da</h4>
+                            <p><strong>Ảnh được so sánh:</strong> Ảnh tải lên (không phải webcam)</p>
+                            <div class="method-list">
+                                <div class="method-desc">
+                                    <strong>🔵 Region-Based (Khuyến nghị)</strong>
+                                    <p>Kết hợp HSV + YCbCr + Watershed → Chính xác cao nhất</p>
+                                </div>
+                                <div class="method-desc">
+                                    <strong>🟡 HSV Only</strong>
+                                    <p>Chỉ dùng không gian màu HSV → Nhanh nhưng kém chính xác</p>
+                                </div>
+                                <div class="method-desc">
+                                    <strong>🟢 YCbCr Only</strong>
+                                    <p>Chỉ dùng không gian màu YCbCr → Cân bằng giữa tốc độ và độ chính xác</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- ✅ MATCHED IMAGE SECTION -->
+                        <div id="matchedImageSection" style="display: none; background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); padding: 20px; border-radius: 10px; margin-bottom: 25px; border-left: 4px solid #28a745;">
+                            <h4 style="color: #155724; margin-bottom: 15px;">✅ Ảnh Đã Khớp</h4>
+                            <div class="image-container-method" id="matchedImageResult" style="background: white; height: 300px;"></div>
+                            <div class="stat-detail" style="margin-top: 15px; background: white;">
+                                <div>📊 Vùng da: <strong id="matchedImagePct">0%</strong></div>
+                                <div>⏱️ Thời gian: <strong id="matchedImageTime">0ms</strong></div>
+                                <div>📊 Chênh lệch: <strong id="matchedImageDiff">0%</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="methods-grid">
+                            <div class="method-item">
+                                <h4>🔵 Region-Based</h4>
+                                <div class="image-container-method" id="methodResult1"></div>
+                                <div class="stat-detail">
+                                    <div>📊 Vùng da: <strong id="methodPct1">0%</strong></div>
+                                    <div>⏱️ Thời gian: <strong id="methodTime1">0ms</strong></div>
+                                </div>
+                            </div>
+                            <div class="method-item">
+                                <h4>🟡 HSV Only</h4>
+                                <div class="image-container-method" id="methodResult2"></div>
+                                <div class="stat-detail">
+                                    <div>📊 Vùng da: <strong id="methodPct2">0%</strong></div>
+                                    <div>⏱️ Thời gian: <strong id="methodTime2">0ms</strong></div>
+                                </div>
+                            </div>
+                            <div class="method-item">
+                                <h4>🟢 YCbCr Only</h4>
+                                <div class="image-container-method" id="methodResult3"></div>
+                                <div class="stat-detail">
+                                    <div>📊 Vùng da: <strong id="methodPct3">0%</strong></div>
+                                    <div>⏱️ Thời gian: <strong id="methodTime3">0ms</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>🎓 Xử Lý Ảnh Số | So Sánh Phát Hiện Da Giữa Ảnh Upload và Webcam</p>
+        </footer>
+    </div>
+
+    <!-- ✅ MODAL THÔNG BÁO KHỚP ÁNH -->
+    <div id="matchModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h2>Ảnh Khớp!</h2>
+            <p class="modal-message">Ảnh webcam khớp với ảnh tải lên</p>
+            <div class="modal-stats">
+                <div class="stat-item">
+                    <span class="stat-label">📷 Webcam:</span>
+                    <span class="stat-value" id="matchWebcamPct">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">📤 Upload:</span>
+                    <span class="stat-value" id="matchUploadedPct">0%</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">📊 Chênh lệch:</span>
+                    <span class="stat-value" id="matchDifference">0%</span>
+                </div>
+            </div>
+            <button class="modal-btn" onclick="closeMatchModal()">Đóng</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
