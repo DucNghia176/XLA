@@ -1,0 +1,32 @@
+# Ignore Python compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore virtual environment
+venv/
+env/
+.venv/
+
+# Ignore uploads & results if bạn không muốn push
+uploads/
+results/
+
+# Ignore temporary files
+*.log
+*.tmp
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore VSCode config (nếu không muốn đẩy lên)
+.vscode/
+
+# Ignore caches
+*.cache
+.cache/
+
+# Ignore Flask instance folder
+instance/
